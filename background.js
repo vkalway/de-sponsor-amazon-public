@@ -2,7 +2,7 @@
 chrome.runtime.onInstalled.addListener((details) => {
   // Check if the reason is strictly an 'install' (not an update)
   if (details.reason === chrome.runtime.OnInstalledReason.INSTALL) {
-    chrome.tabs.create({ url: "welcome.html" });
+    chrome.tabs.create({ url: "Welcome.html" });
   } else if (details.reason === chrome.runtime.OnInstalledReason.UPDATE) {
     // Optional: You could open a 'What's New' page here in the future
   }
@@ -79,21 +79,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   
   // Forward broadcast messages
   if (msg.broadcast) {
-    const amazonPatterns = [
-      "*://*.amazon.com/*",
-      "*://*.amazon.co.uk/*",
-      "*://*.amazon.ca/*",
-      "*://*.amazon.de/*",
-      "*://*.amazon.in/*",
-      "*://*.amazon.com.au/*",
-      "*://*.amazon.fr/*",
-      "*://*.amazon.it/*",
-      "*://*.amazon.es/*",
-      "*://*.amazon.nl/*",
-      "*://*.amazon.co.jp/*",
-      "*://*.amazon.com.mx/*",
-      "*://*.amazon.com.br/*"
-    ];
+    const amazonPatterns = chrome.runtime.getManifest().content_scripts[0].matches;
     
     chrome.tabs.query({url: amazonPatterns}, (tabs) => {
       if (!tabs || !Array.isArray(tabs)) return;

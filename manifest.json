@@ -15,6 +15,7 @@
     "*://*.amazon.it/*",
     "*://*.amazon.es/*",
     "*://*.amazon.nl/*",
+    "*://*.amazon.pl/*",
     "*://*.amazon.co.jp/*",
     "*://*.amazon.com.mx/*",
     "*://*.amazon.com.br/*"
@@ -44,6 +45,7 @@
         "*://*.amazon.it/*",
         "*://*.amazon.es/*",
         "*://*.amazon.nl/*",
+        "*://*.amazon.pl/*",
         "*://*.amazon.co.jp/*",
         "*://*.amazon.com.mx/*",
         "*://*.amazon.com.br/*"

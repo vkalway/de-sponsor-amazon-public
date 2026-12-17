@@ -128,21 +128,7 @@ switchEl.addEventListener('click', (e) => {
 
 // Notify all Amazon tabs
 function notifyAllTabs(enabled) {
-  const amazonPatterns = [
-    "*://*.amazon.com/*",
-    "*://*.amazon.co.uk/*",
-    "*://*.amazon.ca/*",
-    "*://*.amazon.de/*",
-    "*://*.amazon.in/*",
-    "*://*.amazon.com.au/*",
-    "*://*.amazon.fr/*",
-    "*://*.amazon.it/*",
-    "*://*.amazon.es/*",
-    "*://*.amazon.nl/*",
-    "*://*.amazon.co.jp/*",
-    "*://*.amazon.com.mx/*",
-    "*://*.amazon.com.br/*"
-  ];
+  const amazonPatterns = chrome.runtime.getManifest().content_scripts[0].matches;
   
   chrome.tabs.query({ url: amazonPatterns }, (tabs) => {
     if (!tabs || !Array.isArray(tabs)) return;

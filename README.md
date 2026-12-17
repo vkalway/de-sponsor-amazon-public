@@ -23,6 +23,7 @@ Free and open-source Chrome extension that hides sponsored results on Amazon sea
 - amazon.it
 - amazon.es
 - amazon.nl
+- amazon.pl
 - amazon.co.jp
 - amazon.com.mx
 - amazon.com.br
