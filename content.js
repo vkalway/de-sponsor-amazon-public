@@ -2,7 +2,6 @@
 // Tightened rules: only remove if the candidate is inside the main results container
 // AND the candidate (or its subtree) actually contains an explicit "Sponsored" label.
 // Based on user's snippets (s-searchgrid-carousel / s-widget-sponsored-label-text / puis-sponsored-label-text).
-// See provided snippets for context. :contentReference[oaicite:2]{index=2} :contentReference[oaicite:3]{index=3}
 
 const ENABLED_DEFAULT = true;
 let enabled = true;
@@ -57,7 +56,7 @@ function updateCSS(enable) {
 
 // Main results container selector(s)
 function getMainResultsContainer() {
-  return document.querySelector('div.s-main-slot') || document.querySelector('#search') || document.body;
+  return document.querySelector('div.s-main-slot') || document.querySelector('#search');
 }
 
 // small utility
@@ -74,6 +73,7 @@ const EXPLICIT_LABEL_SELECTORS = [
   '.puis-label-popover-default',
   'span._ZGFyZ_ad-feedback-text-desktop_q3xp_',  // top-ad ad-feedback (only remove if inside main results)
   'a[aria-label*="Sponsored"]',
+  'a[aria-label*="Sponsorowane"]',
   'a[role="button"].s-widget-sponsored-label-text'
 ];
 
@@ -187,7 +187,7 @@ function containsSponsoredLabel(el){
       // ignore nodes with many children (we want small label spans)
       if (n.childElementCount > 6) continue;
       const t = textOf(n);
-      if (/\bSponsored\b/i.test(t)) return true;
+      if (/\b(Sponsored|Sponsorowane)\b/i.test(t)) return true;
     }
   } catch(e){}
   return false;
@@ -199,13 +199,18 @@ function scanSubtree(root = document){
   let removed = 0;
   const main = getMainResultsContainer();
   if (!main) return 0;
+  // added node outside the results area (header, footer, popovers): nothing to do
+  if (root !== document && !main.contains(root) && !root.contains(main)) return 0;
 
   // 1) Explicit label elements inside main results
   for (const sel of EXPLICIT_LABEL_SELECTORS) {
     let list = [];
-    try { list = Array.from((root.querySelectorAll && root.querySelectorAll(sel)) || []); } catch(e){ list = []; }
+    try {
+      list = Array.from((root.querySelectorAll && root.querySelectorAll(sel)) || []);
+      if (root.matches && root.matches(sel)) list.push(root);
+    } catch(e){ list = []; }
     for (const labelEl of list) {
-      if (!isInsideMainResults(labelEl)) continue;            // only within search results
+      if (!labelEl.isConnected || !isInsideMainResults(labelEl)) continue;            // only within search results
       // locate candidate containers
       const {productContainer, widgetContainer, carouselItem} = locateCandidateContainers(labelEl);
 
@@ -238,13 +243,17 @@ function scanSubtree(root = document){
 
   // 2) Fallback: find any small element with visible text 'Sponsored' inside main results
   try {
-    const walker = document.createTreeWalker(main, NodeFilter.SHOW_ELEMENT);
-    let node;
-    while (node = walker.nextNode()){
+    const scope = root === document ? main : root;
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT);
+    // collect first: removing the walker's current node would end the walk early
+    const nodes = [scope];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      if (!node.isConnected) continue; // already removed with its card
       // skip big nodes
       if (node.childElementCount > 6) continue;
       const t = textOf(node);
-      if (/\bSponsored\b/i.test(t)) {
+      if (/\b(Sponsored|Sponsorowane)\b/i.test(t)) {
         // ensure the node is inside main results (it is, because walker is on main)
         const {productContainer, widgetContainer, carouselItem} = locateCandidateContainers(node);
         
@@ -333,7 +342,9 @@ function startObserver(){
       if (m.addedNodes && m.addedNodes.length) {
         for (const n of Array.from(m.addedNodes)){
           try { 
-            const r = scanSubtree(n); 
+            const el = n.nodeType === Node.ELEMENT_NODE ? n : n.parentElement;
+            if (!el) continue;
+            const r = scanSubtree(el); 
             if (r) {
               blockedCount += r;
               incrementTotalBlocked(r);
